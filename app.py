@@ -271,10 +271,6 @@ def update_variance_bar_chart(store_data):
     df = pd.DataFrame(store_data["data"])
     view_mode = store_data["view_mode"]
     
-    if view_mode == "full_year":
-        # Use ytd_variance for full year view
-        df['variance'] = df['ytd_variance']
-    
     cat_data = aggregate_by_category(df)
     
     title = "Variance by Category"
@@ -322,9 +318,6 @@ def update_waterfall_chart(store_data):
     df = pd.DataFrame(store_data["data"])
     view_mode = store_data["view_mode"]
     
-    if view_mode == "full_year":
-        df['variance'] = df['ytd_variance']
-    
     cat_data = aggregate_by_category(df)
     
     title = "Variance Contribution"
@@ -346,9 +339,6 @@ def update_donut_chart(store_data):
     
     df = pd.DataFrame(store_data["data"])
     view_mode = store_data["view_mode"]
-    
-    if view_mode == "full_year":
-        df['variance'] = df['ytd_variance']
     
     subcat_data = aggregate_by_subcategory(df)
     

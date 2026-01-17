@@ -25,23 +25,49 @@ def aggregate_by_category(df: pd.DataFrame) -> pd.DataFrame:
     """
     if df.empty:
         return df
-        
-    agg = df.groupby(['account_category', 'account_type']).agg({
-        'budget_amount': 'sum',
-        'actual_amount': 'sum',
-        'variance': 'sum'
-    }).reset_index()
     
-    agg['variance_pct'] = agg.apply(
-        lambda row: calculate_variance_percent(row['budget_amount'], row['actual_amount']),
-        axis=1
-    )
+    # Determine which columns to aggregate based on available columns
+    if 'budget_amount' in df.columns:
+        agg_cols = {
+            'budget_amount': 'sum',
+            'actual_amount': 'sum',
+            'variance': 'sum'
+        }
+    elif 'ytd_budget' in df.columns:
+        # Full year view mode
+        agg_cols = {
+            'full_year_budget': 'sum',
+            'ytd_budget': 'sum',
+            'ytd_actual': 'sum',
+            'ytd_variance': 'sum'
+        }
+    else:
+        return df
+        
+    agg = df.groupby(['account_category', 'account_type']).agg(agg_cols).reset_index()
+    
+    # Calculate variance percentage
+    if 'budget_amount' in agg.columns:
+        agg['variance_pct'] = agg.apply(
+            lambda row: calculate_variance_percent(row['budget_amount'], row['actual_amount']),
+            axis=1
+        )
+    elif 'ytd_budget' in agg.columns:
+        agg['variance'] = agg['ytd_variance']  # For compatibility with charts
+        agg['variance_pct'] = agg.apply(
+            lambda row: calculate_variance_percent(row['ytd_budget'], row['ytd_actual']),
+            axis=1
+        )
     
     # Determine favorable/unfavorable
     def is_favorable(row):
         if row['account_type'] == 'Credit':
-            return row['actual_amount'] >= row['budget_amount']
-        return row['actual_amount'] <= row['budget_amount']
+            if 'actual_amount' in row:
+                return row['actual_amount'] >= row.get('budget_amount', 0)
+            return row.get('ytd_actual', 0) >= row.get('ytd_budget', 0)
+        if 'actual_amount' in row:
+            return row['actual_amount'] <= row.get('budget_amount', 0)
+        return row.get('ytd_actual', 0) <= row.get('ytd_budget', 0)
     
     agg['is_favorable'] = agg.apply(is_favorable, axis=1)
     
@@ -54,26 +80,53 @@ def aggregate_by_subcategory(df: pd.DataFrame) -> pd.DataFrame:
     """
     if df.empty:
         return df
-        
-    agg = df.groupby(['account_category', 'account_subcategory', 'account_type']).agg({
-        'budget_amount': 'sum',
-        'actual_amount': 'sum',
-        'variance': 'sum'
-    }).reset_index()
     
-    agg['variance_pct'] = agg.apply(
-        lambda row: calculate_variance_percent(row['budget_amount'], row['actual_amount']),
-        axis=1
-    )
+    # Determine which columns to aggregate based on available columns
+    if 'budget_amount' in df.columns:
+        agg_cols = {
+            'budget_amount': 'sum',
+            'actual_amount': 'sum',
+            'variance': 'sum'
+        }
+    elif 'ytd_budget' in df.columns:
+        # Full year view mode
+        agg_cols = {
+            'full_year_budget': 'sum',
+            'ytd_budget': 'sum',
+            'ytd_actual': 'sum',
+            'ytd_variance': 'sum'
+        }
+    else:
+        return df
+        
+    agg = df.groupby(['account_category', 'account_subcategory', 'account_type']).agg(agg_cols).reset_index()
+    
+    # Calculate variance percentage
+    if 'budget_amount' in agg.columns:
+        agg['variance_pct'] = agg.apply(
+            lambda row: calculate_variance_percent(row['budget_amount'], row['actual_amount']),
+            axis=1
+        )
+    elif 'ytd_budget' in agg.columns:
+        agg['variance'] = agg['ytd_variance']  # For compatibility with charts
+        agg['variance_pct'] = agg.apply(
+            lambda row: calculate_variance_percent(row['ytd_budget'], row['ytd_actual']),
+            axis=1
+        )
     
     def is_favorable(row):
         if row['account_type'] == 'Credit':
-            return row['actual_amount'] >= row['budget_amount']
-        return row['actual_amount'] <= row['budget_amount']
+            if 'actual_amount' in row:
+                return row['actual_amount'] >= row.get('budget_amount', 0)
+            return row.get('ytd_actual', 0) >= row.get('ytd_budget', 0)
+        if 'actual_amount' in row:
+            return row['actual_amount'] <= row.get('budget_amount', 0)
+        return row.get('ytd_actual', 0) <= row.get('ytd_budget', 0)
     
     agg['is_favorable'] = agg.apply(is_favorable, axis=1)
     
     return agg
+
 
 
 def filter_current_month(df: pd.DataFrame, year: int, month: int) -> pd.DataFrame:
