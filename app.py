@@ -48,6 +48,7 @@ app = Dash(
     ]
 )
 app.title = "Variance Analysis Dashboard"
+server = app.server
 
 # Load initial data
 projects = get_projects()

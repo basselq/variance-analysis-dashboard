@@ -25,4 +25,6 @@ Create a PowerBI-like dashboard using Python/Plotly Dash for financial variance 
 - [x] Test all filter combinations
 - [x] Validate variance calculations
 - [x] Fix bugs (Period serialization, format specifiers)
+- [x] Fix Full Year vs YTD callback errors
+- [x] Fix UI dropdown z-index issues
 - [x] Document the dashboard usage
