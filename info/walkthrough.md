@@ -4,6 +4,8 @@
 
 A **PowerBI-like financial dashboard** built with Python and Plotly Dash for analyzing budget vs actual variances at project, category, and subcategory levels.
 
+![Dashboard in Full Year vs YTD mode with KPI cards, variance chart, and filter controls](/home/bassel/.gemini/antigravity/brain/d45bf956-7857-4ca9-b7f7-e607fa9c8a1e/full_year_ytd_working_1768617202062.png)
+
 ---
 
 ## Key Features
