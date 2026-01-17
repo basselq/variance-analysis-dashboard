@@ -110,4 +110,4 @@ def create_filters_row(projects, years, categories, current_year=2026, current_m
         dbc.Col(create_project_selector(projects), md=3),
         dbc.Col(create_period_selector(years, current_year, current_month), md=4),
         dbc.Col(create_category_filter(categories), md=2),
-    ], className="mb-4 g-3")
+    ], className="mb-4 g-3 filters-row")
